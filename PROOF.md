@@ -130,6 +130,34 @@ The real-git path is covered by the tests
 temp directory, commit four conventional commits, and run the tool
 against it.
 
+## 3. Container sweep — December 6, 2026
+
+Standing owner rules checked against the whole tree:
+
+- **Ollama audit:** `grep -rniE 'ollama|11434|localhost' .` returned
+  **no matches**. This repo has no AI at all — no model backend, no
+  local server, no network access. Nothing changed for this rule.
+- **Docker / Podman by default:** added `Dockerfile`
+  (`python:3.12-slim`, copies `changelog_gen.py` and `fixtures/`,
+  stdlib-only so nothing to install, no secrets or keys in the file
+  or image). The same file serves both engines; the README documents
+  both `docker build/run` and `podman build/run` commands, with
+  container use first and native Python second. No `compose.yaml`
+  (single script).
+
+Verification re-run the same day (Python 3.12.3, git 2.43.0):
+
+```bash
+python3 -m unittest discover -v
+```
+
+Result: **31 tests, all passing, exit code 0** (10.193s).
+
+Image-build status: **NOT build-verified.** `which docker podman`
+found no container engine on this machine, so the image was not
+built and no container run was executed. The Dockerfile and the
+documented commands are untested until an engine is available.
+
 ## Reproduce
 
 ```bash

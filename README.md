@@ -24,12 +24,43 @@ product. Built and tested locally — **not deployed**.
 
 ## Requirements
 
-- Python 3.12 (uses only the standard library — no pip installs)
-- `git` on `PATH` (only needed for the `--repo` mode, not the fixture)
+- Docker or Podman (default — see "Run with a container" below), or
+- Python 3.12 (uses only the standard library — no pip installs) and
+  `git` on `PATH` (only needed for the `--repo` mode, not the fixture)
 
-## How to run it
+## Run with a container (default)
 
-From this directory:
+The same `Dockerfile` serves both Docker and Podman. No secrets or
+keys are used or baked into the image.
+
+```bash
+# Build the image
+docker build -t changelog-gen .
+# or
+podman build -t changelog-gen .
+
+# From the bundled sample git-log fixture (no git repo needed).
+# Mount the current directory so the output file lands here.
+docker run --rm -v "$PWD:/work" -w /work changelog-gen \
+    python3 changelog_gen.py --fixture fixtures/sample-git-log.txt \
+    --version 1.2.0 --output CHANGELOG.md
+# or
+podman run --rm -v "$PWD:/work" -w /work changelog-gen \
+    python3 changelog_gen.py --fixture fixtures/sample-git-log.txt \
+    --version 1.2.0 --output CHANGELOG.md
+
+# From a real git repository (mount the repo you want to read)
+docker run --rm -v "$PWD:/work" -w /work changelog-gen \
+    python3 changelog_gen.py --repo /work --version 0.3.0 \
+    --output CHANGELOG.md
+```
+
+The image's entrypoint is the tool itself, so `docker run --rm
+changelog-gen --help` shows all options.
+
+## Run natively (alternative)
+
+From this directory, with Python 3.12 installed:
 
 ```bash
 # From the bundled sample git-log fixture (no git repo needed)
@@ -91,6 +122,7 @@ make four conventional commits, and run the tool against it.
 ```text
 changelog-gen/
 ├── changelog_gen.py              # the tool (stdlib only)
+├── Dockerfile                    # container image (Docker and Podman)
 ├── fixtures/
 │   └── sample-git-log.txt        # 10 sample commits, git-log format
 ├── tests/
